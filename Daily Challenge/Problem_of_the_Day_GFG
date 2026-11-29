@@ -3569,3 +3569,36 @@ class Solution {
         return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u';
     }
 }
+---
+80. Minimum Edges Between Two Vertices {Type -> Easy} 29-11-2027
+Link: https://www.geeksforgeeks.org/problems/minimum-number-of-edges-between-two-vertices/1
+Code:
+class Solution {
+    public int minEdges(ArrayList<ArrayList<Integer>> adj, int u, int v) {
+        int n = adj.size();
+        int[] dist = new int[n];
+        Arrays.fill(dist, -1);
+
+        Queue<Integer> q = new LinkedList<>();
+
+        q.offer(u);
+        dist[u] = 0;
+
+        while (!q.isEmpty()) {
+            int node = q.poll();
+
+            if (node == v) {
+                return dist[node];
+            }
+
+            for (int next : adj.get(node)) {
+                if (dist[next] == -1) {
+                    dist[next] = dist[node] + 1;
+                    q.offer(next);
+                }
+            }
+        }
+
+        return -1;
+    }
+}
