@@ -3602,3 +3602,50 @@ class Solution {
         return -1;
     }
 }
+---
+81. Count Paths Between Two Vertices {Type -> Medium} 30-11-2026
+Link: https://www.geeksforgeeks.org/problems/possible-paths-between-2-vertices-1587115620/1
+class Solution {
+    public int countPaths(ArrayList<ArrayList<Integer>> adj, int u, int v) {
+        int n = adj.size();
+        int MOD = 1000000007;
+
+        int[] indegree = new int[n];
+        int[] dp = new int[n];
+
+        // Calculate indegree of every vertex
+        for (int i = 0; i < n; i++) {
+            for (int node : adj.get(i)) {
+                indegree[node]++;
+            }
+        }
+
+        Queue<Integer> q = new LinkedList<>();
+
+        // Insert vertices having zero indegree
+        for (int i = 0; i < n; i++) {
+            if (indegree[i] == 0) {
+                q.offer(i);
+            }
+        }
+
+        dp[u] = 1;
+
+        // Topological Sort
+        while (!q.isEmpty()) {
+            int curr = q.poll();
+
+            for (int next : adj.get(curr)) {
+                dp[next] = (dp[next] + dp[curr]) % MOD;
+
+                indegree[next]--;
+
+                if (indegree[next] == 0) {
+                    q.offer(next);
+                }
+            }
+        }
+
+        return dp[v];
+    }
+}
