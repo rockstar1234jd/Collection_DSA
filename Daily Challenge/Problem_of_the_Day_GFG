@@ -3649,3 +3649,51 @@ class Solution {
         return dp[v];
     }
 }
+---
+82. Undirected Graph Cycle {Type -> Medium} 01-12-2026
+Link:https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1
+Code:
+
+class Solution {
+    public boolean isCycle(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        boolean[] visited = new boolean[V];
+
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {
+                if (bfs(i, adj, visited)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean bfs(int src, ArrayList<ArrayList<Integer>> adj,
+                        boolean[] visited) {
+
+        Queue<int[]> q = new LinkedList<>();
+
+        q.offer(new int[]{src, -1});
+        visited[src] = true;
+
+        while (!q.isEmpty()) {
+            int[] curr = q.poll();
+
+            int node = curr[0];
+            int parent = curr[1];
+
+            for (int neighbour : adj.get(node)) {
+
+                if (!visited[neighbour]) {
+                    visited[neighbour] = true;
+                    q.offer(new int[]{neighbour, node});
+                }
+                else if (neighbour != parent) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
