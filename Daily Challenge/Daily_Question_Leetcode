@@ -3905,4 +3905,112 @@ class Solution {
         return (a / gcd(a, b)) * b;
     }
 }
+---
+83. Sort Items by Groups Respecting Dependencies {Type -> Hard} Leetcode -> 1203
+Link: https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies
+Code:
+class Solution {
+    public int[] sortItems(int n, int m, int[] group,
+                           List<List<Integer>> beforeItems) {
+
+        // Step 1: Assign unique groups to ungrouped items
+        for (int i = 0; i < n; i++) {
+            if (group[i] == -1) {
+                group[i] = m++;
+            }
+        }
+
+        // Step 2: Create item and group graphs
+        List<List<Integer>> itemGraph = new ArrayList<>();
+        List<List<Integer>> groupGraph = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            itemGraph.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < m; i++) {
+            groupGraph.add(new ArrayList<>());
+        }
+
+        int[] itemIndegree = new int[n];
+        int[] groupIndegree = new int[m];
+
+        // Step 3: Build dependency graphs
+        for (int i = 0; i < n; i++) {
+            for (int prev : beforeItems.get(i)) {
+
+                itemGraph.get(prev).add(i);
+                itemIndegree[i]++;
+
+                if (group[prev] != group[i]) {
+                    groupGraph.get(group[prev]).add(group[i]);
+                    groupIndegree[group[i]]++;
+                }
+            }
+        }
+
+        // Step 4: Topological sort of items and groups
+        List<Integer> itemOrder =
+            topoSort(itemGraph, itemIndegree);
+
+        List<Integer> groupOrder =
+            topoSort(groupGraph, groupIndegree);
+
+        // Cycle detection
+        if (itemOrder.size() != n || groupOrder.size() != m) {
+            return new int[0];
+        }
+
+        // Step 5: Store sorted items in their groups
+        List<List<Integer>> groupedItems = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            groupedItems.add(new ArrayList<>());
+        }
+
+        for (int item : itemOrder) {
+            groupedItems.get(group[item]).add(item);
+        }
+
+        // Step 6: Merge groups in topological order
+        int[] ans = new int[n];
+        int index = 0;
+
+        for (int g : groupOrder) {
+            for (int item : groupedItems.get(g)) {
+                ans[index++] = item;
+            }
+        }
+
+        return ans;
+    }
+
+    private List<Integer> topoSort(List<List<Integer>> graph,
+                                   int[] indegree) {
+
+        Queue<Integer> q = new ArrayDeque<>();
+        List<Integer> order = new ArrayList<>();
+
+        for (int i = 0; i < indegree.length; i++) {
+            if (indegree[i] == 0) {
+                q.offer(i);
+            }
+        }
+
+        while (!q.isEmpty()) {
+            int node = q.poll();
+            order.add(node);
+
+            for (int next : graph.get(node)) {
+                indegree[next]--;
+
+                if (indegree[next] == 0) {
+                    q.offer(next);
+                }
+            }
+        }
+
+        return order;
+    }
+}
 
