@@ -4106,3 +4106,58 @@ class Solution {
         return -1;
     }
 }
+---
+85. Valid Arrangement of Pairs {Type -> Hard} Leetcode -> 2097
+Link: https://leetcode.com/problems/valid-arrangement-of-pairs
+Code:
+class Solution {
+    public int[][] validArrangement(int[][] pairs) {
+        
+        Map<Integer, Deque<Integer>> graph = new HashMap<>();
+        Map<Integer, Integer> degree = new HashMap<>();
+
+        for (int[] p : pairs) {
+            int u = p[0], v = p[1];
+
+            graph.computeIfAbsent(u, k -> new ArrayDeque<>())
+                 .add(v);
+
+            degree.put(u, degree.getOrDefault(u, 0) + 1);
+            degree.put(v, degree.getOrDefault(v, 0) - 1);
+        }
+
+        int start = pairs[0][0];
+
+        for (int node : degree.keySet()) {
+            if (degree.get(node) == 1) {
+                start = node;
+                break;
+            }
+        }
+
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(start);
+
+        int n = pairs.length;
+        int[][] ans = new int[n][2];
+        int index = n - 1;
+
+        while (!stack.isEmpty()) {
+            int u = stack.peek();
+
+            if (graph.containsKey(u) && !graph.get(u).isEmpty()) {
+                stack.push(graph.get(u).pollLast());
+            } else {
+                int v = stack.pop();
+
+                if (!stack.isEmpty()) {
+                    ans[index][0] = stack.peek();
+                    ans[index][1] = v;
+                    index--;
+                }
+            }
+        }
+
+        return ans;
+    }
+}
