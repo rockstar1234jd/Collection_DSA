@@ -3697,3 +3697,60 @@ class Solution {
         return false;
     }
 }
+---
+85. Ancestor Nodes in DAG {Type -> Medium} 06-12-2026
+Link: https://www.geeksforgeeks.org/problems/ancestor-nodes-in-dag/1
+Code:
+class Solution {
+    public ArrayList<ArrayList<Integer>> findAncestors(
+        ArrayList<ArrayList<Integer>> adj) {
+        
+        int V = adj.size();
+        int[] indegree = new int[V];
+        BitSet[] ancestors = new BitSet[V];
+        
+        ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+        
+        for (int i = 0; i < V; i++) {
+            ancestors[i] = new BitSet(V);
+            ans.add(new ArrayList<>());
+            
+            for (int v : adj.get(i)) {
+                indegree[v]++;
+            }
+        }
+        
+        Queue<Integer> q = new ArrayDeque<>();
+        
+        for (int i = 0; i < V; i++) {
+            if (indegree[i] == 0) {
+                q.offer(i);
+            }
+        }
+        
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            
+            for (int v : adj.get(u)) {
+                
+                ancestors[v].set(u);
+                ancestors[v].or(ancestors[u]);
+                
+                if (--indegree[v] == 0) {
+                    q.offer(v);
+                }
+            }
+        }
+        
+        for (int i = 0; i < V; i++) {
+            for (int j = ancestors[i].nextSetBit(0);
+                 j >= 0;
+                 j = ancestors[i].nextSetBit(j + 1)) {
+                
+                ans.get(i).add(j);
+            }
+        }
+        
+        return ans;
+    }
+}
