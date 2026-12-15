@@ -4243,3 +4243,49 @@ class Solution {
     }
 }
 
+---
+86. Find All Groups of Farmland {Type -> Medium} Leetcode -> 1992
+Link: https://leetcode.com/problems/find-all-groups-of-farmland
+Code:
+class Solution {
+    public int[][] findFarmland(int[][] land) {
+        int m = land.length;
+        int n = land[0].length;
+
+        List<int[]> ans = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+
+                if (land[i][j] == 1) {
+
+                    // Find bottom-right corner
+                    int r = i;
+                    int c = j;
+
+                    // Move downward
+                    while (r + 1 < m && land[r + 1][j] == 1) {
+                        r++;
+                    }
+
+                    // Move rightward
+                    while (c + 1 < n && land[i][c + 1] == 1) {
+                        c++;
+                    }
+
+                    // Store coordinates
+                    ans.add(new int[]{i, j, r, c});
+
+                    // Mark farmland as visited
+                    for (int x = i; x <= r; x++) {
+                        for (int y = j; y <= c; y++) {
+                            land[x][y] = 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        return ans.toArray(new int[ans.size()][]);
+    }
+}
